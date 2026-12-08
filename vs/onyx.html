@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lean vs Onyx</title><meta name="description" content="Lean builds on the search design Onyx open-sourced, and changes what a live customer call needs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tokens.css"><link rel="stylesheet" href="../site.css?v=7"></head><body>
+<div class="top"><div class="wrap">
+  <a class="logo" href="../"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M15 2v16M4 18L15 6"/></svg>lean</a>
+  <nav><a href="../#how">How it works</a><a href="../#principle">Principles</a><a href="../#compare">Compare</a><a href="glean.html">Lean vs Glean</a><a class="btn sm" href="../app/">Open the prototype</a></nav>
+</div></div>
+
+<article class="art">
+  <div class="mono">Comparison · December 2026</div>
+  <h1>Lean vs Onyx: we start from Onyx's search, and take it into the call.</h1>
+  <p class="dek">Onyx is the strongest open-source option for private search and chat over company documents, and it announced in October 2026 that it is joining Zoom. Lean borrows its search design and changes the parts a live call needs. Here is what we keep, what we change, and when Onyx is the right choice.</p>
+  <div class="tldr"><div class="mono">In short</div><ul>
+    <li><b>Onyx answers in a chat window.</b> Lean notices the question in the meeting and answers in two seconds when you tap.</li>
+    <li><b>Onyx is tuned for the best written answer.</b> Lean is tuned for one correct answer inside two seconds.</li>
+    <li><b>Onyx runs in your own environment today</b> and is MIT-licensed. That is its biggest strength, and Lean does not match it.</li></ul></div>
+
+  <h2>What we keep from Onyx</h2>
+  <p>We read Onyx's open-source search code as it stood on 8 December 2026. It blends a meaning-based search with a keyword search, weighted equally, over an OpenSearch index. It applies each person's access rights inside the query and checks them again on the results. It is a clean, well-tested design, its core is MIT-licensed, and Lean uses the same one for its full index.</p>
+  <p>Onyx also publishes a benchmark it ran itself: 99 workplace questions over 220,000 documents, judged by models. It reports winning 64% of comparisons against ChatGPT Enterprise and 68% against Claude Enterprise. Nobody has reproduced it independently, but it is more than most vendors publish.</p>
+
+  <h2>What a live call changes</h2>
+  <p>Onyx is built for chat, where a few seconds is fine and a longer, better answer is worth the wait. A meeting gives you a couple of seconds and room for one answer. So Lean changes five things.</p>
+  <ul class="pl">
+    <li><b>The query</b> is built from the last half-minute of the call, not typed.</li>
+    <li><b>The search starts small.</b> A call pack of this customer's facts is loaded before the call. The full index is the fallback.</li>
+    <li><b>Old information is removed, not marked down.</b> Onyx lowers a document's score as it ages. Lean excludes facts that have been replaced, and leaves an old fact alone if it still holds.</li>
+    <li><b>No essay.</b> Onyx's agent runs several searches and composes a reply. Lean gives one direct answer taken from the stored fact, with its sources.</li>
+    <li><b>"Nothing found" is a real answer.</b> Below a fixed confidence, the card says so and names who would know.</li>
+  </ul>
+  <p>Lean's targets are an answer within two seconds of your tap, the right fact first nine times in ten, and at most one false alarm in twenty. Those are design targets. Nothing has been built or timed, so we are not claiming Lean's search is better than Onyx's. It is aimed at a different moment.</p>
+
+  <h2>Zoom changes the picture</h2>
+  <p>Onyx joining Zoom puts company search next to the place meetings happen. That is the closest anyone has come to what Lean does, and it is the main reason to move quickly. The difference today is that Lean works on any call from your own device, with no bot, and across whichever meeting tool your customer picked.</p>
+
+  <h2>What it costs</h2>
+  <p>Onyx's Community Edition is free. The paid Business plan is $20 a seat each month billed annually, or $25 billed monthly, with a one-month free trial. Self-hosting the Community Edition has no licence fee, and it does need servers and someone's time. Syncing permissions from your tools is not in the free edition. It comes with the Business plan, in the cloud or self-hosted.</p>
+</article>
+<div class="wide"><div data-calc data-only="onyx"></div></div>
+<article class="art" style="padding-top:30px">
+  <h2>Who can set it up</h2>
+  <p>Onyx Cloud has self-serve sign-up, which is more than most. An admin then sets up each connector, and self-hosting needs an engineer. Onyx is honest that it is built for teams with technical people.</p>
+  <p>Lean asks two questions and has no admin console. It is meant for a sales or customer success lead who wants it working on calls today.</p>
+
+  <h2>Permissions and sharing</h2>
+  <p>With permission sync on, which is part of Onyx's paid plan, each person sees what the source tool lets them open. Lean keeps that and adds its own spaces: a client vault, a confidential leadership space, and single answers an owner can approve for someone outside.</p>
+
+  <h2>After the call</h2>
+  <p>Onyx reads meeting transcripts from Zoom, Teams, Gong and Fireflies, and lets you build agents that act. Lean has its own recorder, keeps the decisions from each call, and drafts the ticket and the follow-up email for one-tap approval without anyone building an agent first.</p>
+
+</article>
+<div class="wide"><div data-matrix data-only="onyx"></div></div>
+<article class="art" style="padding-top:30px">
+  <h2>When Onyx is the better choice</h2>
+  <div class="fair"><ul class="pl">
+    <li>You want <b>open source</b>, with the code under an MIT licence.</li>
+    <li>You need to <b>self-host today</b>, including air-gapped, and you have an engineer to run it.</li>
+    <li>You want to build <b>custom agents and actions</b> on top of your documents.</li>
+    <li>You need <b>40+ connectors</b> now. Lean's prototype has twelve.</li>
+    <li>You are a <b>Zoom customer</b> and want search that will sit close to it.</li></ul></div>
+  <div class="src"><div class="mono">Sources, opened 8 December 2026</div>
+    <a href="https://www.onyx.app/pricing">Onyx: pricing</a>
+    <a href="https://docs.onyx.app/admins/billing/overview">Onyx docs: plans, trial and what each includes</a>
+    <a href="https://docs.onyx.app/admins/connectors/overview">Onyx docs: connectors and permission sync</a>
+    <a href="https://docs.onyx.app/security/architecture/access_controls">Onyx docs: access controls</a>
+    <a href="https://docs.onyx.app/admins/advanced_configs/hook_extensions">Onyx docs: hook extensions</a>
+    <a href="https://raw.githubusercontent.com/onyx-dot-app/onyx/main/LICENSE">Onyx: licence</a>
+    <a href="https://onyx.app/blog/onyx-joins-zoom">Onyx: joining Zoom, October 2026</a>
+    <a href="https://onyx.app/blog/seed-round">Onyx: seed round, March 2025</a>
+    <a href="https://github.com/onyx-dot-app/onyx">Onyx: source code, read 8 December 2026</a>
+    <a href="https://onyx.app/answers">Onyx: benchmark of answer quality</a></div>
+</article>
+<section class="end" style="margin-top:80px"><div class="wrap"><div class="mono">Lean</div><h2>Stop saying "I'll get back to you".</h2>
+<div class="cta" style="animation:none;opacity:1;margin-bottom:0"><a class="btn" href="../app/">Open the prototype</a><a class="btn ghost" href="../#compare">Back to the comparison</a></div></div></section>
+<footer><div class="wrap"><span>Competitor details come from public sources as of December 2026. Figures marked as estimates are third-party. Lean is a concept prototype and its price is a launch plan.</span><span class="mono">2026</span></div></footer>
+<script src="../compare.js?v=7"></script></body></html>

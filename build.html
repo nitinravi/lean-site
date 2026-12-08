@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lean — How it would be built</title><meta name="description" content="What it takes to build Lean for real: every promise on the site mapped to the engineering behind it, the stack, the order of work, the cost to run and the risks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/tokens.css"><link rel="stylesheet" href="site.css">
+<style>
+.bt td:first-child{width:24%;font-weight:600;color:var(--ink)}.bt td{vertical-align:top;font-size:14.5px}.cmp.bt{margin-top:0}.cmp.bt td:last-child{background:none;color:var(--brown);font-weight:400;border:0;border-bottom:1px solid var(--line)}.cmp.bt th:last-child{background:none;color:var(--mute)}.cmp.bt td:nth-child(2){width:42%}
+.bt th{text-align:left}.wide h2{font-size:30px;letter-spacing:-.025em;margin:70px 0 6px}.wide .sub{margin-bottom:24px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--ink);background:var(--white);margin:26px 0}
+.flow div{padding:16px;border-right:1px solid var(--line);font-size:13.5px;color:var(--brown)}.flow div:last-child{border:0}
+.flow b{display:block;color:var(--ink);font-size:15px;margin:6px 0 4px}
+@media(max-width:800px){.flow{grid-template-columns:1fr}.flow div{border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body>
+<div class="top"><div class="wrap">
+  <a class="logo" href="./"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M15 2v16M4 18L15 6"/></svg>lean</a>
+  <nav><a href="./#how">How it works</a><a href="./#principle">Principles</a><a href="./#retrieval">Retrieval</a><a href="./#pricing">Pricing</a><a href="./#business">The pitch</a><a class="btn sm" href="app/">Open the prototype</a></nav>
+</div></div>
+
+<article class="art">
+  <div class="mono">Build plan · December 2026</div>
+  <h1>What it takes to build Lean for real.</h1>
+  <p class="dek">The prototype is a simulation. This page maps every promise on the site to the engineering behind it, in the order it would be built, with the cost to run it and the parts most likely to go wrong.</p>
+  <div class="tldr"><div class="mono">In short</div><ul>
+    <li><b>Four people, about nine months</b> to a product a team can pay for. The first usable version, live answers on a Mac, takes eight weeks.</li>
+    <li><b>Nothing here needs new research.</b> The hard parts are audio capture without a meeting bot, trustworthy confidence scores, and replacing old facts without replacing the wrong one.</li>
+    <li><b>The live answer is the hardest part:</b> hearing that a question was meant for you and having the right answer on screen within two seconds.</li>
+    <li><b>Under $1 a seat each month to run</b> when speech is transcribed on the device, and about $8 when live transcription runs in the cloud. Both are estimates.</li></ul></div>
+
+  <h2>How one recording moves through the system</h2>
+  <p>Everything on the site is one pipeline. A recording becomes text on the device, the decision engine sorts the text, memory stores what was kept, and two things read from memory: answers and next steps.</p>
+</article>
+<div class="wide">
+  <div class="flow">
+    <div><span class="mono">01 Capture</span><b>Audio to text, on the device</b>Desktop app or phone. Audio never uploads; only text does.</div>
+    <div><span class="mono">02 Decide</span><b>Small model, typed output</b>Each sentence gets a type, a space and a confidence score.</div>
+    <div><span class="mono">03 Remember</span><b>Postgres</b>Facts with source passage, owner, space and history.</div>
+    <div><span class="mono">04 Act</span><b>Drafts awaiting approval</b>Ticket, email or update, written from memory.</div>
+    <div><span class="mono">05 Answer</span><b>Search, then write</b>Only facts the asker may see, each with its passage.</div>
+  </div>
+
+  <h2>Every promise, and what stands behind it</h2>
+  <p class="sub">The left column is what the site says. The middle is what has to exist. The right is where it gets difficult.</p>
+  <table class="cmp bt">
+    <thead><tr><th>Promise</th><th>What has to be built</th><th>The hard part</th></tr></thead>
+    <tbody>
+      <tr><td>It notices a question directed at you</td><td>Your microphone and the call's audio are transcribed as two separate streams. A small classifier reads each sentence from the other side and decides: a real question, aimed at you, that a fact could answer.</td><td>Rhetorical questions, group calls where the question is for a colleague, and questions spread over two sentences.</td></tr>
+      <tr><td>The answer arrives within two seconds of your tap</td><td>Streaming speech-to-text on the device, a search that starts before the speaker finishes, and a call pack of this customer's facts loaded before the call.</td><td>A two-second budget on a laptop that is also running a video call.</td></tr>
+      <tr><td>Only you can see it</td><td>The card lives in a window the operating system leaves out of screen sharing, and it stays closed until tapped.</td><td>Screen-share exclusion behaves differently on each operating system and meeting app, and has to be tested on every one.</td></tr>
+      <tr><td>The source, not a script</td><td>The card gives one direct answer taken from the stored fact, with its sources beside it. No model writes paragraphs on the live path.</td><td>Resisting the request to "just draft what I should say". It is a product decision more than an engineering one.</td></tr>
+      <tr><td>You should need it less</td><td>A count of lookups per person per call, shown after each call and tracked over time.</td><td>Proving the number falls for the right reason, and not because people stopped using it.</td></tr>
+      <tr><td>No bot joins the meeting</td><td>A desktop app that records system audio and the microphone together. On macOS this uses the system's screen and audio capture APIs; on Windows, loopback capture.</td><td>Operating-system permission prompts, echo between the two streams, and telling speakers apart without the meeting platform's help.</td></tr>
+      <tr><td>One-button phone recorder; audio stays on the phone</td><td>Native iPhone and Android apps running a Whisper-class speech model on the device. Only the transcript is uploaded.</td><td>Accuracy on noisy audio, battery use, and a model download of several hundred megabytes. Needs a real-world test before it is promised.</td></tr>
+      <tr><td>Keeps decisions, drops small talk</td><td>The decision engine. It reads each sentence with its neighbours and returns a fixed structure: type (fact, decision, commitment, noise), the space it belongs in, and a confidence score.</td><td>A labelled set of a few thousand real sentences to measure against. Without one, quality is guesswork.</td></tr>
+      <tr><td>Sure things go straight in; the rest need one tap</td><td>Calibrated scores: a 0.90 has to be right nine times in ten. Scores are adjusted against the labelled set, with a threshold per type, and the rate at which people undo automatic keeps is monitored.</td><td>Raw model confidence is not reliable. Calibration has to be redone when the model changes.</td></tr>
+      <tr><td>The newer one wins</td><td>For each new fact: find the closest existing facts in the same space, ask a model whether they contradict, and if so mark the old one replaced and link the two. Every replacement can be undone.</td><td>Replacing the wrong fact is the worst failure in the product. The rule has to be strict: same subject, newer date, and a source of equal or higher standing.</td></tr>
+      <tr><td>The follow-up is already drafted</td><td>One template per action (Jira ticket, Notion page, email, Slack post). A writing model fills it from memory: who owns the work, which project, what date was said.</td><td>Mapping to each team's own setup: which Jira project, which assignee, whose email address.</td></tr>
+      <tr><td>Nothing is sent without your tap</td><td>An approval queue enforced on the server. No write to an outside tool runs without an approval record. Write access to each tool is requested the first time someone approves, not at sign-up.</td><td>Making it hold with no exceptions, including retries and background jobs.</td></tr>
+      <tr><td>See the exact passage</td><td>Every fact stores a pointer to its source text with character positions and a link back to the original. Before an answer is shown, the quoted passage is checked to exist word for word.</td><td>Sources change after they are read. Lean keeps the passage it read and says when the original has moved on.</td></tr>
+      <tr><td>Spaces, client vaults, request-to-share</td><td>Row-level security in the database, keyed by space. Search is filtered before a model sees anything. A request creates a single approved answer, with amounts or names removed if the owner chooses.</td><td>A leak between clients ends the company. This needs tests that try to break it on every release.</td></tr>
+      <tr><td>Two questions, then done</td><td>Sign-in with Google or Microsoft, one consent screen per tool, sensible default spaces, and a first sync that runs in the background.</td><td>Keeping it at two questions as features are added.</td></tr>
+      <tr><td>Reads only the places you pick; stores facts, not files</td><td>Connectors that ask for the narrowest read access each tool allows, with a picker for channels and folders. Lean stores extracted passages and pointers, not copies of files.</td><td>Each connector is ongoing work: rate limits, changed APIs, deleted items.</td></tr>
+      <tr><td>Regulated data stays out by default</td><td>A filter at intake that catches card numbers, identity numbers and health terms by pattern and by model, and blocks them before anything is stored.</td><td>False alarms annoy people; misses matter more. The default must be to block.</td></tr>
+      <tr><td>Single sign-on, offboarding, evidence exports</td><td>Standard sign-on and directory sync through an identity vendor. An append-only log of who saw, approved and shared what, exportable as a spreadsheet.</td><td>Little. This is well-trodden ground, and buying it is faster than building it.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="retrieval">Retrieval: what we take from Onyx, and what we change</h2>
+  <p class="sub">We read Onyx's open-source search code as it stood on 8 December 2026. Its core is MIT-licensed, so the design can be reused. It is built for chat, where a few seconds is fine. A live call needs a different trade.</p>
+  <table class="cmp bt">
+    <thead><tr><th>Part</th><th>How Onyx does it</th><th>What Lean changes for a live call</th></tr></thead>
+    <tbody>
+      <tr><td>Index</td><td>OpenSearch, holding a vector and a keyword field for each chunk of text.</td><td>Keep the same design for the full index. Add a second, much smaller index of facts that is searched first.</td></tr>
+      <tr><td>Blending</td><td>One meaning-based search and one keyword search over title and content, weighted 0.5 each, scores normalised and combined.</td><td>Keep it. This is sound and well tested in their code.</td></tr>
+      <tr><td>How much comes back</td><td>50 results per search, and up to 25 chunks passed to the model.</td><td>A small reranking model reads the top 20 and returns one. The card has room for one fact.</td></tr>
+      <tr><td>Chunks</td><td>No overlap between chunks. Optional extras, off by default: 150-token mini-chunks, larger combined chunks, and a model-written summary attached to each chunk.</td><td>Turn the summary on for imported documents, since it runs once at import and costs nothing at call time.</td></tr>
+      <tr><td>Old information</td><td>A score multiplier of 1 / (1 + 0.5 × age in years), with a floor at two years.</td><td>Drop age scoring for facts. A replaced fact is excluded outright; a three-year-old fact that still holds is not marked down.</td></tr>
+      <tr><td>Permissions</td><td>Access filters inside the search query, then a second check on the results.</td><td>Keep both, and add Lean's spaces as a filter. Nothing outside the asker's access reaches the card.</td></tr>
+      <tr><td>The query</td><td>The words a person typed, with stop-words removed for the keyword side.</td><td>A small model rewrites the last half-minute of transcript into a search query, resolving "it" and "that".</td></tr>
+      <tr><td>The answer</td><td>An agent decides what to search, runs several searches and writes a reply.</td><td>No agent and no writing on the live path. The agent is kept for the Ask screen, where there is time.</td></tr>
+      <tr><td>Scope</td><td>Every document the user can see.</td><td>A call pack: the facts and recent passages for the customer and attendees on the calendar entry, held in memory. The full index is the fallback.</td></tr>
+    </tbody>
+  </table>
+  <table class="cmp bt" style="margin-top:34px">
+    <thead><tr><th>Step on the live path</th><th>Time budget</th><th>Where it runs</th></tr></thead>
+    <tbody>
+      <tr><td>Speech to text, lag behind the speaker</td><td>300 ms</td><td>Device</td></tr>
+      <tr><td>Decide it is a question for you</td><td>100 ms</td><td>Device, small classifier</td></tr>
+      <tr><td>Rewrite into a search query</td><td>150 ms</td><td>Small hosted model, started before the sentence ends</td></tr>
+      <tr><td>Search the call pack</td><td>50 ms</td><td>Device memory</td></tr>
+      <tr><td>Rerank and apply the confidence floor</td><td>150 ms</td><td>Small reranking model</td></tr>
+      <tr><td>Show the answer and its sources</td><td>50 ms</td><td>Device</td></tr>
+    </tbody>
+  </table>
+  <p class="sub" style="margin-top:18px">That adds up to 800 milliseconds against a two-second target, which leaves room for a slow network or a fallback to the full index. These are budgets we would design to, not results. Onyx's own published result is a 64% win rate against ChatGPT Enterprise and 68% against Claude Enterprise on 99 questions over 220,000 documents, judged by models in a benchmark it ran itself. Lean would publish its own test set of real call questions with three numbers: time to answer, right fact first, and false alarms.</p>
+
+  <h2>The stack</h2>
+  <p class="sub">Chosen to be boring. One database, one queue, bought components wherever buying is faster.</p>
+  <table class="cmp bt">
+    <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Desktop app</td><td>Tauri or Electron shell, with a small native module for audio capture</td><td>One codebase for Mac and Windows; only the audio part is platform-specific.</td></tr>
+      <tr><td>Phone apps</td><td>Swift and Kotlin</td><td>On-device speech and background recording need native code.</td></tr>
+      <tr><td>Speech to text</td><td>Whisper-class model on the device; a cloud batch service as fallback on older hardware</td><td>Zero cost per hour, and it backs the claim that audio never leaves the device.</td></tr>
+      <tr><td>Backend</td><td>One TypeScript or Python service, Postgres with vector search and row-level security, a Postgres-backed job queue</td><td>One system to run and back up. Postgres is the product, so nothing sits beside it until it has to.</td></tr>
+      <tr><td>Decision engine</td><td>Starts as a small hosted model with structured output (Claude Haiku class). Later, a classifier trained on Lean's own approvals.</td><td>Every approve, skip and undo is a labelled example. That data is what a competitor cannot copy.</td></tr>
+      <tr><td>Drafts and answers</td><td>A mid-size writing model (Claude Sonnet class), with prompt caching</td><td>Used only where prose is needed, which keeps the cost down.</td></tr>
+      <tr><td>Connectors, first five</td><td>Slack, Google Drive and Docs, Gmail, Notion, Jira</td><td>These cover the next-step actions on the site. Everything else waits for demand.</td></tr>
+      <tr><td>Sign-on and directory sync</td><td>An identity vendor</td><td>Weeks saved, and the buyer's security team already trusts it.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Order of work</h2>
+  <table class="cmp bt">
+    <thead><tr><th>When</th><th>What ships</th><th>What it proves</th></tr></thead>
+    <tbody>
+      <tr><td>Weeks 1 to 8</td><td>Mac app: live transcription on the device, question detection, the answer card, and search over Slack and Google Drive. Notes and memory for one team.</td><td>That the answer arrives inside two seconds and "Surface answer" gets tapped on at least half of calls.</td></tr>
+      <tr><td>Weeks 9 to 16</td><td>Call packs from the calendar. Next steps for Jira, Gmail, Notion and Slack. Automatic replacement. Spaces. Billing.</td><td>That people approve drafted steps rather than skip them. Target: more than half approved.</td></tr>
+      <tr><td>Months 5 to 9</td><td>Document import from the five connectors, Windows and Android, client vaults, request-to-share, single sign-on, audit export.</td><td>That a team with a security review can buy it.</td></tr>
+      <tr><td>Months 10 to 18</td><td>Lean's own trained decision model, more connectors, a private deployment option.</td><td>That the cost per seat falls as usage grows.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What it costs to run</h2>
+  <table class="cmp bt">
+    <thead><tr><th>Item</th><th>Per seat, per month</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr><td>Speech to text, on device</td><td>$0</td><td>Runs on the user's laptop or phone.</td></tr>
+      <tr><td>Speech to text, cloud fallback</td><td>About $8</td><td>20 hours of calls at about $0.41 an hour for live transcription with speaker labels. From third-party price summaries, December 2026.</td></tr>
+      <tr><td>Decision engine, drafts and answers</td><td>Under $1</td><td>Our estimate. An hour of speech is roughly 13,000 tokens for a small model, and drafts are short.</td></tr>
+      <tr><td>Servers and storage</td><td>A few cents</td><td>Text only. No audio or file copies are stored.</td></tr>
+    </tbody>
+  </table>
+  <p class="sub" style="margin-top:18px">At $19 a seat, on-device transcription leaves most of the price as margin. With cloud transcription a typical user costs about $8, and a heavy user on 60 hours of calls costs more than the seat. On-device speech is therefore a requirement for the business, not only a privacy feature.</p>
+</div>
+
+<article class="art" style="padding-top:20px">
+  <h2>Things outside our control that take time</h2>
+  <ul class="pl">
+    <li><b>Google's review for Gmail and Drive access.</b> Reading mail or files needs Google's verification, and the widest access needs a yearly outside security assessment. Plan for weeks, and ask for the narrowest access that works.</li>
+    <li><b>App stores and Slack's directory.</b> Each has its own review, and the Mac app must be signed and notarised.</li>
+    <li><b>Recording consent.</b> Some places require everyone on a call to agree to recording. The recorder needs a consent reminder, and the lack of a visible bot makes this more important, not less.</li>
+    <li><b>Lean's own security report.</b> The product makes adoption easier for a buyer with compliance duties, but that buyer will still ask for Lean's own audit. It is in the budget for year one.</li>
+  </ul>
+
+  <h2>What the prototype does not prove</h2>
+  <ul class="pl">
+    <li>The decision engine in the prototype is a set of rules. Real accuracy is unknown until it is measured on real recordings.</li>
+    <li>On-device speech quality with several speakers and poor audio has not been tested.</li>
+    <li>The two-second answer is a budget on paper. Nothing has been timed.</li>
+    <li>Question detection in the prototype is scripted. Real calls are messier.</li>
+    <li>The cost per seat is an estimate from list prices, not a bill.</li>
+    <li>Connectors in the prototype are switches. None of them reads a real tool.</li>
+  </ul>
+  <div class="fair"><p><b>The one bet to test first:</b> when someone taps "Surface answer" in a real meeting, is the answer right often enough that they keep tapping? Everything else on this page is ordinary engineering. That question is answered by the eight-week version, not by more building.</p></div>
+</article>
+<section class="end" style="margin-top:80px"><div class="wrap"><div class="mono">Lean</div><h2>See the prototype this plan is based on.</h2>
+<div class="cta" style="animation:none;opacity:1;margin-bottom:0"><a class="btn" href="app/">Open the prototype</a><a class="btn ghost" href="./#business">Back to the business case</a></div></div></section>
+<footer><div class="wrap"><span>Lean is a concept prototype. Costs and timelines are planning estimates.</span><span class="mono">2026</span></div></footer>
+</body></html>

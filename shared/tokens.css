@@ -1,0 +1,11 @@
+:root{
+  --paper:#F7F7F5;--white:#FFFFFF;--sand:#EFEFEC;--sand2:#E2E2DE;--line:#D5D5D0;
+  --ink:#111312;--brown:#3F4441;--mute:#7A807C;--gold:#1F4D3A;--gold-soft:#DDE8E1;--red:#8A2F2A;
+  --sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper)}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
