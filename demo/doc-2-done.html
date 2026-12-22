@@ -1,0 +1,233 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab manual v2 · Lean</title>
+<style>
+:root{
+  --bg:#FAFAF9;--panel:#FFFFFF;--ink:#0F1110;--ink2:#3C403D;--mute:#6E736F;--faint:#9EA29F;--line:#ECECEA;--line2:#E2E2DF;--hover:#F0F0EE;--side:#F7F7F5;
+  --brand:#1F7A4D;--brand-ink:#155C39;--brand-soft:#EAF4EE;--amber:#B26B12;--amber-soft:#FDF4E6;--red:#B3412E;--red-soft:#FBEDEA;
+  --r:12px;--r-lg:16px;--shadow:0 1px 2px rgba(16,24,20,.04),0 1px 1px rgba(16,24,20,.03);--shadow-lg:0 8px 30px rgba(16,24,20,.08),0 2px 6px rgba(16,24,20,.04);
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
+a{color:inherit;text-decoration:none}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* layout */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh;background:linear-gradient(to right,var(--side) 231px,var(--line) 231px 232px,transparent 232px)}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:16px 12px;border-right:1px solid var(--line);background:var(--side)}
+.brand{display:flex;align-items:center;gap:9px;padding:6px 10px 18px;font-weight:650;font-size:15px;letter-spacing:-.02em}
+.brand i{width:22px;height:22px;border-radius:7px;background:var(--brand);display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;font-weight:700}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;color:var(--ink2);font-weight:500}
+.nav a{transition:background .12s,color .12s}.nav a:hover{background:var(--hover);color:var(--ink)}.nav a.on{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line2),0 1px 2px rgba(16,24,20,.05)}.nav a.on svg.i{color:var(--brand)}
+.nav kbd{margin-left:auto;font:500 11px/1 var(--mono);color:var(--faint);border:1px solid var(--line2);border-radius:5px;padding:2px 5px;background:var(--bg)}
+.nav a .badge{margin-left:auto;min-width:18px;height:18px;padding:0 6px;border-radius:9px;background:#F6E2C2;color:#8A4F0A;font-size:11px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.nav .sep{height:1px;background:var(--line);margin:10px 6px}
+.me{margin-top:auto;position:relative;padding-top:10px;border-top:1px solid var(--line)}
+.me>button{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;text-align:left}
+.me>button:hover{background:var(--hover)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;font-weight:650;font-size:12px;flex:none}
+.me small{display:block;color:var(--mute);font-size:12px;line-height:1.3}.me b{font-weight:550;display:block;line-height:1.3}
+.menu{display:none;position:absolute;bottom:58px;left:0;right:0;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;z-index:20}
+.menu.open{display:block}.menu a,.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;background:none;border:0;font:inherit;color:var(--ink2);cursor:pointer;text-align:left}
+.menu a:hover,.menu button:hover{background:var(--hover);color:var(--ink)}
+.switch{margin-left:auto;width:28px;height:16px;border-radius:9px;background:var(--line2);position:relative;transition:.15s}.switch::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.switch.on{background:var(--brand)}.switch.on::after{left:14px}
+main{min-width:0;padding:40px 48px 80px}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.rise{animation:rise .22s ease-out both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.page{max-width:960px;margin:0 auto}.page.narrow{max-width:720px}
+
+/* type */
+h1{font-size:24px;line-height:1.25;letter-spacing:-.025em;font-weight:650;margin:0}
+h2{font-size:13px;font-weight:600;color:var(--mute);margin:36px 0 12px;letter-spacing:0}
+.lede{color:var(--mute);margin:6px 0 28px;font-size:14.5px}
+.mute{color:var(--mute)}.faint{color:var(--faint)}.mono{font-family:var(--mono);font-size:12px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}.head .lede{margin-bottom:0}
+
+/* controls */
+.btn,button.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:550;border:1px solid transparent;background:var(--ink);color:#fff;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#262A28}.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line2)}.btn.ghost:hover{background:var(--hover)}
+.btn.brand{background:var(--brand)}.btn.brand:hover{background:var(--brand-ink)}.btn.danger{background:var(--panel);color:var(--red);border-color:#EED3CD}.btn.danger:hover{background:var(--red-soft)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn,.chip{transition:background .12s,border-color .12s,transform .08s}.btn:active{transform:translateY(.5px)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
+input[type=text],input[type=password],input[type=search],textarea,select{font:inherit;color:var(--ink);padding:9px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);width:100%;outline:none;transition:border-color .12s,box-shadow .12s}
+input:focus,textarea:focus,select:focus{border-color:#B9CFC2;box-shadow:0 0 0 3px var(--brand-soft)}
+label.field{display:block;margin-bottom:16px}label.field>span{display:block;font-weight:550;margin-bottom:6px}
+
+/* surfaces */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+a.row{transition:background .12s}a.row:hover{background:var(--bg)}
+a.row::after{content:"";width:6px;height:6px;flex:none;margin-left:-6px;border-right:1.5px solid var(--faint);border-top:1.5px solid var(--faint);transform:rotate(45deg);opacity:0;transition:opacity .12s}a.row:hover::after{opacity:1}
+.row .main{flex:1;min-width:0}.row .title{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .meta{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .side{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.src-ico{width:32px;height:32px;border-radius:9px;background:var(--hover);display:grid;place-items:center;flex:none}.src-ico img{width:17px;height:17px}
+.src-ico.sm{width:22px;height:22px;border-radius:6px}.src-ico.sm img{width:13px;height:13px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hover);color:var(--ink2)}
+.tag.ok{background:var(--brand-soft);color:var(--brand-ink)}.tag.warn{background:var(--amber-soft);color:var(--amber)}.tag.bad{background:var(--red-soft);color:var(--red)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--brand);display:inline-block}.dot.warn{background:#D99A3A}.dot.bad{background:var(--red)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink2);font-weight:500;font-size:13px}
+.chip:hover{background:var(--hover)}.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}.chip .n{color:var(--faint)}.chip.on .n{color:#9AA19D}
+.empty{padding:48px 24px;text-align:center;color:var(--mute)}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.toast{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;margin-bottom:20px;background:var(--brand-soft);color:var(--brand-ink);font-weight:500}
+.toast.error{background:var(--red-soft);color:var(--red)}
+
+/* developer layer */
+.dev{margin-top:10px;padding:12px 14px;border:1px dashed #CBD5CF;border-radius:12px;background:#F7FAF8;font:12px/1.6 var(--mono);color:#3F5A4A}
+.dev b{font-weight:600;color:#1E3A2B}.dev-tag{font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-right:6px}
+.dev table{width:100%;border-collapse:collapse}.dev td,.dev th{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid #E2EAE5;vertical-align:top;font-weight:400}.dev th{color:#6A8577}
+.dev tr:last-child td{border-bottom:0}
+
+@media (max-width:860px){.app{grid-template-columns:1fr;background:none}aside{position:static;height:auto;flex-direction:row;align-items:center;overflow-x:auto}.nav{flex-direction:row}.nav .sep,.brand{display:none}.me{margin:0 0 0 auto}main{padding:24px 20px 60px}}
+
+.doc{display:grid;grid-template-columns:1fr 260px;gap:32px;align-items:start}
+.body{padding:28px 32px}.body p{margin:0 0 12px;font-size:15px;line-height:1.65;color:var(--ink2);scroll-margin-top:24px;border-radius:6px}
+.body p:target{background:#FFF8DB;box-shadow:0 0 0 6px #FFF8DB}
+.body p s{color:var(--faint)}
+.body p{position:relative;padding-right:34px}
+.ed{position:absolute;right:0;top:0;width:26px;height:26px;border:0;border-radius:7px;background:none;color:var(--faint);cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .12s,background .12s}
+.body p:hover .ed,.ed:focus-visible{opacity:1}.ed:hover{background:var(--hover);color:var(--ink)}
+.editform{margin:-4px 0 14px}.editform textarea{font-size:15px;line-height:1.6;min-height:74px;resize:vertical}
+.editform .acts{display:flex;align-items:center;gap:8px;margin-top:8px}.editform .acts span{color:var(--mute);font-size:12.5px;margin-left:4px}
+.body .sec{font-weight:650;color:var(--ink);font-size:13px;margin:22px 0 8px}
+.qs{display:block;margin-top:4px}.qs span{display:inline-block;font:11.5px/1.5 var(--mono);color:#4D6A5A;background:#F1F6F3;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0}
+.side-card{padding:18px}.side-card h3{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 8px}.side-card+.side-card{margin-top:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}.kv span{color:var(--mute)}
+/* change history: a modal with a thin rail, one node per change */
+.hbtn .n{font:500 11px/1 var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:5px;padding:2px 5px;background:var(--bg)}
+dialog.hist{width:min(600px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 64px));padding:0;border:1px solid var(--line2);border-radius:18px;background:var(--panel);color:var(--ink);box-shadow:0 24px 70px rgba(16,24,20,.18),0 2px 8px rgba(16,24,20,.06);overflow:hidden}
+dialog.hist[open]{display:flex;flex-direction:column;animation:pop .2s cubic-bezier(.2,.8,.2,1)}
+dialog.hist::backdrop{background:rgba(15,17,16,.32);backdrop-filter:blur(3px);animation:fade .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}@keyframes fade{from{opacity:0}to{opacity:1}}
+.hist header{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.hist header h2{margin:0;font-size:16px;font-weight:650;color:var(--ink);letter-spacing:-.015em}.hist header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.hist .x{margin-left:auto;width:30px;height:30px;border:0;border-radius:9px;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;transition:background .12s,color .12s}.hist .x:hover{background:var(--hover);color:var(--ink)}
+.hist .scroll{overflow:auto;padding:22px 22px 8px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 18px 34px}
+/* the rail: a straight hairline, with a thin curve branching into each entry */
+.tl li::before{content:"";position:absolute;left:7px;top:0;bottom:0;border-left:1px solid var(--line2)}
+.tl li:last-child::before{bottom:auto;height:14px}
+.tl li::after{content:"";position:absolute;left:7px;top:0;width:19px;height:19px;border-left:1px solid var(--line2);border-bottom:1px solid var(--line2);border-bottom-left-radius:12px;background:var(--panel)}
+.tl li:first-child::before{top:-22px}
+.tl .node{position:absolute;left:23px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--panel);z-index:1}
+.tl .undo .node{background:var(--panel);border:1.5px solid var(--faint)}.tl .origin .node{background:var(--panel);border:1.5px solid var(--ink);border-radius:2px}
+.tl .card{margin-left:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .12s}.tl .card:hover{border-color:var(--line2)}
+.tl .top{display:flex;align-items:center;gap:9px;padding:9px 10px 9px 12px;font-size:13px;min-height:44px}
+.tl .top .avatar{width:22px;height:22px;font-size:10.5px}.tl .top b{font-weight:600}.tl .top .act{color:var(--mute)}
+.tl time{margin-left:auto;font:11.5px/1 var(--mono);color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl .live{font-size:11px;font-weight:600;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:2px 7px}
+.tl .diff{border-top:1px solid var(--line);font-size:13.5px;line-height:1.6}
+.tl .diff div{display:grid;grid-template-columns:26px 1fr;padding:8px 12px 8px 0}.tl .diff div+div{border-top:1px solid var(--line)}
+.tl .diff i{font:500 12px/1.75 var(--mono);font-style:normal;text-align:center;color:var(--faint)}
+.tl .was{color:var(--mute);background:var(--bg)}.tl .was mark{background:var(--red-soft);color:var(--red);text-decoration:line-through;text-decoration-thickness:1px;border-radius:4px;padding:1px 3px}
+.tl .now mark{background:var(--brand-soft);color:var(--brand-ink);border-radius:4px;padding:1px 3px;font-weight:550}
+.tl .origin .card{border-style:dashed;background:var(--bg)}.tl .origin .top{color:var(--mute)}
+.hist footer{padding:12px 22px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px;display:flex;align-items:center;gap:8px}
+.hist .none{padding:26px 8px 34px;text-align:center;color:var(--mute)}.hist .none b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:4px}
+button.tag{border:0;font:inherit;font-size:12px;font-weight:500;cursor:pointer}button.tag:hover{background:var(--line2)}
+@media (max-width:980px){.doc{grid-template-columns:1fr}}
+
+</style></head><body>
+
+<div class="app">
+<aside>
+  <a class="brand" href="index.html"><i>L</i>Lean</a>
+  
+  <nav class="nav">
+    <a href="index.html" class=""><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search<kbd>/</kbd></a>
+    <a href="library.html" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h11l3 3v13.5a1.5 1.5 0 0 1-1.5 1.5H6a2 2 0 0 1-2-2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Library</a>
+    <a href="sources.html" class=""><svg class="i" viewBox="0 0 24 24"><path d="M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8"/><path d="M12 17v4"/></svg>Sources</a>
+    <a href="review.html" class=""><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></svg>Review</a>
+    <div class="sep"></div>
+    <a href="add.html" class=""><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add content</a>
+    <a href="live.html" class=""><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg>Lean for Chrome</a>
+  </nav>
+  
+  <div class="me">
+    <div class="menu" id="menu"></div>
+    <button onclick="document.getElementById('menu').classList.toggle('open');event.stopPropagation()">
+      <span class="avatar">P</span><span style="min-width:0"><b>Priya Nair</b><small>Halden Bio</small></span>
+    </button>
+  </div>
+</aside>
+<main>
+  
+  
+<div class="page" style="max-width:1080px">
+  <p style="margin:0 0 14px"><a class="mute" href="library.html">← Library</a></p>
+  <div class="head" style="align-items:center"><div style="display:flex;gap:14px;align-items:center;min-width:0">
+    <span class="src-ico" style="width:42px;height:42px;border-radius:12px"><img src="icons/gdrive.svg" alt="" style="width:22px;height:22px"></span>
+    <div style="min-width:0"><h1>Lab manual v2</h1><div class="mute">Google Drive · Clinical / Labs · 3 Aug 2026</div></div></div>
+    <button type="button" class="btn ghost hbtn" onclick="openHistory()"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg>History</button></div>
+  
+  <div class="doc">
+    <div class="panel body">
+      
+      <p id="l0"><s>Blood samples must reach the central lab within 72 hours of collection.</s> <span class="tag warn">Replaced by Call: Central lab check-in</span>
+        
+        </p>
+      
+      
+      <p id="l1">Samples are shipped on cold packs, never on dry ice.
+        <button type="button" class="ed" aria-label="Edit this line" title="Edit this line" onclick="editLine(1)"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>
+        </p>
+      <form method="post" class="editform" id="e1" hidden><input type="hidden" name="action" value="edit_line"><input type="hidden" name="idx" value="1">
+        <textarea name="text" required aria-label="Corrected text">Samples are shipped on cold packs, never on dry ice.</textarea>
+        <div class="acts"><button class="btn brand sm">Save</button><button type="button" class="btn ghost sm" onclick="editLine(1)">Cancel</button><span>Your name and the time are recorded with this change.</span></div></form>
+      
+    </div>
+    <div>
+      <form method="post" class="panel side-card"><input type="hidden" name="action" value="visibility"><h3>Who can see it</h3>
+        <select name="visibility" onchange="this.form.submit()"><option value="workspace" selected>Everyone in the workspace</option><option value="private" >Only the owner</option><option value="users" >Chosen people</option></select></form>
+      <form method="post" class="panel side-card"><input type="hidden" name="action" value="replaced_by"><h3>Replaced by a newer document</h3>
+        <select name="replaced_by" onchange="this.form.submit()"><option value="">No, this is current</option><option value="5" >#hb204-sites</option><option value="6" >CLIN-118 Interim analysis</option><option value="9" >Call: Central lab check-in</option><option value="8" >Call: HB-204 dosing review</option><option value="1" >HB-204 study protocol</option><option value="7" >Monitoring plan</option><option value="3" >Safety reporting SOP</option><option value="4" >Site start-up checklist</option></select>
+        <p class="mute" style="font-size:12.5px;margin:8px 0 0">Lean then shows the newer one and marks this one's values as outdated.</p></form>
+      <div class="panel side-card"><h3>Details</h3><div class="kv"><span>Source</span>Study files<span>Added</span>15 Jul 2026<span>Updated</span>5 months, 1 week ago<span>Owner</span>priya</div>
+        <form method="post" onsubmit="return confirm('Remove this document from Lean?')" style="margin-top:16px"><input type="hidden" name="action" value="delete"><button class="btn danger sm">Remove from Lean</button></form></div>
+      
+    </div>
+  </div>
+</div>
+<dialog class="hist" id="history" aria-labelledby="hist-title">
+  <header><div style="min-width:0"><h2 id="hist-title">Change history</h2><p>Lab manual v2 · 0 changes</p></div>
+    <button type="button" class="x" aria-label="Close" onclick="this.closest('dialog').close()"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="scroll">
+    <div class="none"><b>No changes yet</b>Hover a line and click the pencil to correct it. Every change is listed here with who made it and when.</div>
+  </div>
+  <footer><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Changes are kept permanently. Undoing one adds a new entry; nothing is erased.</footer>
+</dialog>
+<script>
+function openHistory() { const d = document.getElementById('history'); if (!d.open) d.showModal(); }
+document.getElementById('history').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+if (location.hash === '#history') openHistory();
+function editLine(i) {
+  const f = document.getElementById('e' + i), p = document.getElementById('l' + i);
+  f.hidden = !f.hidden; p.hidden = !f.hidden;
+  if (!f.hidden) { const t = f.querySelector('textarea'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+}
+document.addEventListener('keydown', e => {
+  const f = e.target.closest && e.target.closest('.editform'); if (!f) return;
+  if (e.key === 'Escape') editLine(f.id.slice(1));
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) f.requestSubmit();
+});
+</script>
+
+</main>
+</div>
+<script>
+document.addEventListener('click', () => document.getElementById('menu').classList.remove('open'));
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  e.preventDefault();
+  const box = document.querySelector('main input[type=search]');
+  if (box) { box.focus(); box.select(); } else location.href = 'index.html';
+});
+</script>
+
+<script src="demo.js?v=4"></script></body></html>
