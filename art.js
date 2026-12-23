@@ -19,7 +19,7 @@
     return o;
   }
   if (calm) addEventListener('scroll', () => live.forEach(o => o.paint(1200)), { passive: true });
-  else (function loop(t) { live.forEach(o => o.paint(t)); requestAnimationFrame(loop); })(0);
+  else (function loop(t) { requestAnimationFrame(loop); live.forEach(o => o.paint(t)); })(0);
 
   // A pinned scene: scroll position picks the step, with a rest at each one
   function scene(sec, draw) {
@@ -33,9 +33,9 @@
     });
   }
 
-  // Scene 1: talk, what search sees, what is lost, what Lean keeps
-  const s1 = document.querySelector('[data-scene=fact]'), tag = s1.querySelector('.tag'), note = tag.querySelector('span');
-  const NOTE = ['Said in a meeting', 'Never written down', 'Lost', 'Found, with its source'];
+  // Scene 1: decisions are spoken, a few are written down, the rest are forgotten, Lean remembers all of them
+  const s1 = document.querySelector('[data-scene=fact]'), tag = s1.querySelector('.tag'), note = tag.querySelector('span'), line = tag.querySelector('b');
+  const NOTE = ['Said in Monday’s meeting', 'Nobody wrote this one down', 'Forgotten a month later', 'June. Decided in Monday’s meeting.'];
   scene(s1, (g, W, H, t, i, f, now) => {
     const small = W < 700, C = small ? 20 : 48, R = small ? 20 : 16, N = C * R, s = small ? 5 : 7, bars = small ? 40 : 96, per = N / bars;
     const top = H * (small ? .36 : .42), mid = mix(top, H, .46);
@@ -65,35 +65,45 @@
     }
     const w = tag.offsetWidth, h = tag.offsetHeight;
     tag.style.transform = `translate(${clamp(hx + 18, 10, W - w - 14)}px,${clamp(hy - h - 16, 0, H - h - 10)}px)`;
-    if (note.textContent !== NOTE[now]) { note.textContent = NOTE[now]; tag.className = 'tag' + (now === 2 ? ' lost' : now === 3 ? ' found' : ''); }
+    if (note.textContent !== NOTE[now]) { note.textContent = NOTE[now]; line.textContent = now === 3 ? 'When do we launch?' : '“Let’s move the launch to June.”'; tag.className = 'tag' + (now === 2 ? ' lost' : now === 3 ? ' found' : ''); }
   });
 
-  // Scene 2: two giants converge, most companies stay outside, then industries light up one by one
-  scene(document.querySelector('[data-scene=market]'), (g, W, H, t, i, f) => {
-    const small = W < 700, gap = small ? 21 : 27, top = H * (small ? .4 : .42), s = small ? 5 : 7, st = i + ease(f);
-    const cy = mix(top, H, .5), R = Math.min(W * .22, (H - top) * .4), off = mix(small ? W * .26 : W * .27, R * .52, clamp(st));
-    const out = clamp(st - 2), ring = 1 - out;
-    const X = small ? [.27, .74, .27, .74] : [.17, .4, .63, .86], Y = small ? [.62, .62, .86, .86] : [.71, .71, .71, .71], L = ['Life sciences', 'Manufacturing', 'Finance', 'Software'];
-    const side = small ? 6 : 8, step = small ? 13 : Math.min(25, W * .02), taken = [0, 0, 0, 0], cols = Math.ceil(W / gap), rows = Math.ceil((H - top) / gap);
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const k = r * cols + c, x0 = (c + .5) * gap + (rnd(k) - .5) * 12, y0 = top + (r + .5) * gap + (rnd(k + 77) - .5) * 12;
-      const inside = Math.min(Math.hypot(x0 - W / 2 + off, y0 - cy), Math.hypot(x0 - W / 2 - off, y0 - cy)) < R;
-      const tw = calm ? .5 : .5 + .5 * Math.sin(t * 1.4 + rnd(k) * 6.3), wait = clamp(st - 1) * ring;
-      let x = x0, y = y0, z = s, col = inside ? [255, 255, 255] : [120, 160, 140], a = inside ? mix(.95, .08, out) : mix(.38, .34 + .5 * tw, wait) * mix(1, .22, out);
-      const n = small ? (y0 / H < .74 ? 0 : 2) + (x0 > W / 2 ? 1 : 0) : clamp(Math.floor(x0 / W * 4), 0, 3);
-      if (out && rnd(k + 31) < .75 && taken[n] < side * side) {
-        const m = taken[n]++, e = ease(clamp(out * 2.2 - n * .3 - rnd(k + 5) * .25));
-        x = mix(x0, W * X[n] + (m % side - (side - 1) / 2) * step, e); y = mix(y0, H * Y[n] + (Math.floor(m / side) - (side - 1) / 2) * step, e);
-        col = blend(col, MINT, e); a = mix(a, 1, e); z = mix(s, step * .62, e);
-      }
-      g.fillStyle = rgba(col, a); g.fillRect(x - z / 2, y - z / 2, z, z);
+  // Scene 2: a crowded market, still mostly open, where leads change and money moves to single industries.
+  // The same 200 squares draw every chart.
+  const s2 = document.querySelector('[data-scene=market]');
+  scene(s2, (g, W, H, t, i, f, now) => {
+    const small = W < 700, st = i + ease(f), top = Math.max(H * .4, ...[...s2.querySelectorAll('.cap:not(:first-child)')].map(c => c.offsetTop + c.offsetHeight + (small ? 22 : 30))), end = H * (small ? .93 : .95), room = end - top;
+    const on = n => clamp(1 - Math.abs(st - n) * 2.6), WHITE = [247, 247, 245], SOFT = [183, 201, 191], UP = [63, 163, 119], DOWN = [201, 138, 62], OFF = [88, 122, 104];
+    const text = (s, x, y, size, col, a, align = 'center', weight = 600) => { g.font = `${weight} ${size}px "Hanken Grotesk",sans-serif`; g.textAlign = align; g.fillStyle = rgba(col, a); g.fillText(s, x, y); };
+    const wrap = (s, x, y, w, size, col, a) => { g.font = `400 ${size}px "Hanken Grotesk",sans-serif`; let l = ''; for (const word of s.split(' ')) { if (l && g.measureText(l + ' ' + word).width > w) { text(l, x, y, size, col, a, 'center', 400); y += size * 1.3; l = word; } else l += (l ? ' ' : '') + word; } text(l, x, y, size, col, a, 'center', 400); };
+    // step 1: two grids of 100
+    const g1 = Math.min(W * (small ? .37 : .33) / 10, (room - (small ? 104 : 84)) / 10, 32), gx = [W * (small ? .265 : .31), W * (small ? .735 : .69)];
+    // step 2: a slope chart from 20% to 80%
+    const x0 = small ? W * .32 : Math.max(W * .26, W / 2 - 330), x1 = W - x0, yb = end - 34, yv = v => mix(yb, top + 14, (v - 20) / 60);
+    // step 3: one square is $100 million
+    const g3 = Math.min(W * .4 / 10, (room - 78) / 11, 30), base = end - 34;
+    // step 4: four industries
+    const X = small ? [.27, .74, .27, .74] : [.17, .39, .61, .83], g4 = small ? Math.min(14, (room / 2 - 40) / 7) : Math.min(36, (room - 60) / 7, W * .026);
+    const Y = small ? [top + 30 + g4 * 3.5, top + 30 + g4 * 3.5, top + room / 2 + 30 + g4 * 3.5, top + room / 2 + 30 + g4 * 3.5] : Array(4).fill(top + (room + 30) / 2);
+    const at = (k, n) => {
+      if (n === 0) return [rnd(k) * W, mix(top, H, rnd(k + 40)), 5, OFF, 0];
+      if (n === 1) { const b = k < 100 ? 0 : 1, q = k % 100, lit = q < (b ? 7 : 11); return [gx[b] + (q % 10 - 4.5) * g1, top + (Math.floor(q / 10) + .5) * g1, g1 * .72, lit ? UP : OFF, lit ? 1 : .5]; }
+      if (n === 2) { const b = k < 100, u = k % 100 / 99, tip = k % 100 === 0 || k % 100 === 99; return [mix(x0, x1, u), yv(b ? mix(33, 70, u) : mix(72, 38, u)), tip ? 13 : 4, b ? UP : DOWN, 1]; }
+      if (n === 3) { const b = k < 35 ? 0 : 1, q = b ? k - 35 : k; if (q > 100) return [gx[1], base, 3, UP, 0]; return [gx[b] + (q % 10 - 4.5) * g3, base - (Math.floor(q / 10) + .5) * g3, g3 * .74, b ? UP : OFF, 1]; }
+      const b = k % 4, q = Math.floor(k / 4); if (q > 48) return [W * X[b], Y[b], 3, UP, 0]; return [W * X[b] + (q % 7 - 3) * g4, Y[b] + (Math.floor(q / 7) - 3) * g4, g4 * .7, MINT, 1];
+    };
+    for (let k = 0; k < 200; k++) {
+      let [x, y, s, c, a] = at(k, i); const e = ease(clamp(f * 1.3 - rnd(k + 5) * .3));
+      if (e) { const b = at(k, i + 1); x = mix(x, b[0], e); y = mix(y, b[1], e); s = mix(s, b[2], e); c = blend(c, b[3], e); a = mix(a, b[4], e); }
+      if (a > .01) sq(g, x, y, s, c, a);
     }
-    g.textAlign = 'center'; g.font = `600 ${small ? 17 : 24}px "Hanken Grotesk",sans-serif`;
-    if (ring > .01) [[-1, 'Capture'], [1, 'Search']].forEach(([d, name]) => {
-      const x = W / 2 + d * off; g.beginPath(); g.arc(x, cy, R, 0, 7); g.fillStyle = rgba(MINT, .1 * ring); g.fill(); g.lineWidth = 1.5; g.strokeStyle = rgba(MINT, ring); g.stroke();
-      const lx = x + d * R * mix(0, .42, clamp(st)), w = g.measureText(name).width + 20; g.fillStyle = `rgba(18,40,30,${ring})`; g.fillRect(lx - w / 2, cy - 18, w, 36); g.fillStyle = rgba([255, 255, 255], ring); g.fillText(name, lx, cy + 8);
-    });
-    if (out) L.forEach((name, n) => { const a = clamp(out * 2.7 - n * .3 - .75), y = H * Y[n] - side * step / 2 - (small ? 10 : 18); g.font = `600 ${small ? 14 : 20}px "Hanken Grotesk",sans-serif`; const w = g.measureText(name).width + 12; g.fillStyle = `rgba(18,40,30,${a})`; g.fillRect(W * X[n] - w / 2, y - 20, w, 26); g.fillStyle = rgba([255, 255, 255], a); g.fillText(name, W * X[n], y); });
+    let a = on(1); if (a) [['11 in 100', 'US businesses on Ramp pay for an AI notetaker'], ['7 in 100', 'Microsoft 365 business seats pay for Copilot']].forEach(([n, s], b) => { const y = top + g1 * 10 + (small ? 32 : 40); text(n, gx[b], y, small ? 24 : 32, WHITE, a); wrap(s, gx[b], y + (small ? 21 : 27), small ? W * .42 : Math.min(420, W * .34), small ? 14 : 17, SOFT, a); });
+    a = on(2); if (a) {
+      const z = small ? 14 : 19; [['Fireflies', 72, x0 - 16, 'right'], ['Granola', 33, x0 - 16, 'right'], ['Granola', 70, x1 + 16, 'left'], ['Fireflies', 38, x1 + 16, 'left']].forEach(([n, v, x, al]) => { text(v + '%', x, yv(v) + 3, small ? 20 : 30, WHITE, a, al); text(n, x, yv(v) + (small ? 20 : 26), z, SOFT, a, al, 400); });
+      text('Dec 2025', x0, end - 4, small ? 13 : 15, SOFT, a, 'center', 400); text('Dec 2026', x1, end - 4, small ? 13 : 15, SOFT, a, 'center', 400);
+    }
+    a = on(3); if (a) [['$3.5B', '2025', 4], ['$10.1B', '2026', 11]].forEach(([n, s, r], b) => { text(n, gx[b], base - r * g3 - 12, small ? 24 : 34, WHITE, a); text(s, gx[b], end - 6, small ? 14 : 17, SOFT, a, 'center', 400); });
+    a = on(4); if (a) ['Life sciences', 'Manufacturing', 'Finance', 'Software'].forEach((n, b) => text(n, W * X[b], Y[b] - g4 * 3.5 - 12, small ? 15 : 20, WHITE, a));
   });
 
   // Industry tiles and the closing wave
@@ -134,8 +144,8 @@
   // Access: one globe of facts, lit differently for each person who asks
   (() => {
     const WHO = [
-      ['Clinical lead', 'Cohort B stays on 5 mg.', 'From the dosing review', 'Dosing review'],
-      ['Finance', 'The site budget is approved.', 'From the budget call', 'Budget call'],
+      ['Product lead', 'It moved to 12 June.', 'From Monday planning', 'Monday planning'],
+      ['Finance', 'The launch budget is approved.', 'From the budget call', 'Budget call'],
       ['Contractor', 'Nothing found.', 'And no hint of what’s hidden', '']
     ];
     const cv = document.getElementById('acOrb'), who = document.getElementById('acWho'), ans = document.getElementById('acAns');
@@ -187,59 +197,43 @@
     who.addEventListener('click', e => { const i = [...who.children].indexOf(e.target.closest('button')); if (i < 0) return; auto = false; pick(i, last); if (calm) orb.paint(1200); });
   })();
 
-  // Hero: something said (a speech bubble) becomes something found (a magnifying glass)
+  // Tools: they stay where they are, Lean connects to each one, and one answer can draw on several
   (() => {
-    const cv = document.getElementById('heroArt'), box = document.querySelector('.hero-art'), N = innerWidth < 700 ? 760 : 1250, HOLD = 4.6, MOVE = 1.1;
-    // the glass: a ring, a handle, and rows of facts inside the lens
-    const nR = Math.round(N * .58), nH = Math.round(N * .24);
-    const glass = k => {
-      if (k < nR) { const seg = Math.ceil(nR / 8), a = (k % seg) / seg * 6.283, b = Math.floor(k / seg) / 8 * 6.283, r = .74 + Math.cos(b) * .085; return [-.24 + Math.cos(a) * r, .26 + Math.sin(a) * r, Math.sin(b) * .085]; }
-      if (k < nR + nH) { const q = k - nR, ring = 8, u = Math.floor(q / ring) / Math.ceil(nH / ring), b = q % ring / ring * 6.283, r = .085, d = mix(.88, 1.72, u); return [-.24 + d * .707 + Math.cos(b) * r * .707, .26 - d * .707 + Math.cos(b) * r * .707, Math.sin(b) * r]; }
-      const q = k - nR - nH, m = N - nR - nH, a = q * 2.39996, r = .56 * Math.sqrt((q + .5) / m); return [-.24 + Math.cos(a) * r, .26 + Math.sin(a) * r, 0];
+    const hub = document.getElementById('hub'), $ = id => document.getElementById(id), card = hub.querySelector('.hub-card'), q = $('hubQ'), a = $('hubA');
+    const T = [['googledrive', 'Drive'], ['microsoftsharepoint', 'SharePoint'], ['gmail', 'Gmail'], ['slack', 'Slack'], ['notion', 'Notion'], ['microsoftonedrive', 'OneDrive'], ['jira', 'Jira'], ['hubspot', 'HubSpot'], ['microsoftteams', 'Teams'], ['github', 'GitHub'], ['zoom', 'Zoom'], ['confluence', 'Confluence']];
+    const ASK = [['When do we launch?', '12 June', [10, 3]], ['What did we promise Acme?', 'Delivery by 30 June', [7, 2, 8]], ['Who approved the budget?', 'Priya, on Tuesday', [1, 0]], ['Is the login bug fixed?', 'Yes, it shipped Friday', [6, 9]]];
+    // tool positions as shares of the width and height, wide and narrow
+    const WIDE = [[.055, .14], [.055, .5], [.055, .86], [.19, .32], [.19, .68], [.945, .14], [.945, .5], [.945, .86], [.81, .32], [.81, .68], [.5, .1], [.5, .9]];
+    const SLIM = [[.09, .055], [.42, .055], [.75, .055], [.25, .175], [.58, .175], [.25, .945], [.58, .945], [.91, .945], [.42, .825], [.75, .825], [.91, .175], [.09, .825]];
+    const tiles = T.map(([icon, name]) => { const d = document.createElement('div'); d.className = 'hub-t'; d.innerHTML = `<img src="shared/icons/${icon}.svg" alt=""><span>${name}</span>`; hub.append(d); return d; });
+    let slim = null, start = null, last = 0, was = -1, done = null;
+    const set = (n, answered) => {
+      if (n !== was) { was = n; q.textContent = ASK[n][0]; a.children[0].textContent = ASK[n][1]; a.children[1].textContent = 'From ' + ASK[n][2].map(i => T[i][1]).join(', ').replace(/, ([^,]*)$/, ' and $1'); }
+      if (answered !== done) { done = answered; a.classList.toggle('in', answered); }
     };
-    // the bubble: a rounded outline with a tail, and three lines of words inside
-    const path = (() => {
-      const p = [], w = 1.14, h = .74, r = .3, y0 = .2, arc = (cx, cy, a) => { for (let i = 0; i <= 10; i++) { const q = a + i / 10 * Math.PI / 2; p.push([cx + Math.cos(q) * r, cy + Math.sin(q) * r]); } };
-      arc(w - r, y0 + h - r, 0); arc(-w + r, y0 + h - r, Math.PI / 2); arc(-w + r, y0 - h + r, Math.PI);
-      p.push([.16, y0 - h], [.8, y0 - h - .46], [.66, y0 - h]); arc(w - r, y0 - h + r, Math.PI * 1.5); p.push(p[0]);
-      const at = [0]; for (let i = 1; i < p.length; i++) at.push(at[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-      return u => { const d = u * at[at.length - 1]; let i = 1; while (i < at.length - 1 && at[i] < d) i++; const a = p[i - 1], b = p[i], L = at[i] - at[i - 1] || 1, v = (d - at[i - 1]) / L; return [mix(a[0], b[0], v), mix(a[1], b[1], v), (b[1] - a[1]) / L, -(b[0] - a[0]) / L]; };
-    })();
-    const around = N < 1000 ? 6 : 8, nO = nR + nH, segs = Math.floor(nO / around), cols = Math.ceil((N - nO) / 6), GAPS = [[.3, .62], [.22, .7], [.45, 2]];
-    const bubble = k => {
-      if (k < nO) { const [x, y, nx, ny] = path(Math.floor(k / around) % segs / segs), b = k % around / around * 6.283, d = Math.cos(b) * .07; return [x + nx * d, y + ny * d, Math.sin(b) * .085]; }
-      const q = k - nO, line = Math.floor(q % 6 / 2), u = (Math.floor(q / 6) + Math.floor(cols * .5)) % cols / cols;
-      return [-.76 + (u * 1.36 + GAPS[line].filter(g => u > g).length * .09) * (line === 2 ? .62 : 1), .56 - line * .34 - (k === fact ? .5 : q % 2) * .034, 0];
+    set(0, false);
+    // the way from a tool to the card, along straight lines
+    const route = (i, W, H) => {
+      const [u, v] = (slim ? SLIM : WIDE)[i], x = u * W, y = v * H, cx = W / 2, cy = H / 2, cw = card.offsetWidth / 2, ch = card.offsetHeight / 2;
+      if (slim) { const up = v < .5 ? -1 : 1, bus = cy + up * (ch + (H / 2 - ch - H * .175 - 26) * .5); return [[x, y], [x, bus], [cx, bus], [cx, cy + up * ch]]; }
+      if (u === .5) return [[x, y], [cx, cy + (v < .5 ? -ch : ch)]];
+      const side = u < .5 ? -1 : 1, bus = mix(cx + side * cw, (side < 0 ? .19 : .81) * W + side * -44, .5); return [[x, y], [bus, y], [bus, cy], [cx + side * cw, cy]];
     };
-    const SHAPES = [bubble, glass], SIZE = N < 1000 ? [.05, .046] : [.04, .037], DEEP = .13, fact = nO + 3;
-    // work out both shapes once, then pair squares up so each one travels as little as possible
-    const P = SHAPES.map(f => Array.from({ length: N }, (_, k) => f(k))), far = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
-    for (let n = 0; n < 500000; n++) {
-      const out = n % 5 > 0, lo = out ? 0 : nO, m = out ? nO : N - nO, i = lo + Math.floor(Math.random() * m), j = lo + Math.floor(Math.random() * m), A = P[0], B = P[1];
-      if (i !== fact && j !== fact && far(A[i], B[j]) + far(A[j], B[i]) < far(A[i], B[i]) + far(A[j], B[j])) [B[i], B[j]] = [B[j], B[i]];
-    }
-    const glide = u => u * u * u * (u * (u * 6 - 15) + 10);
-    let t0 = null;
-    mount(cv, (g, W, H, now) => {
-      if (t0 === null) t0 = now;
-      const t = now - t0, step = HOLD + MOVE, n = calm ? 1 : Math.floor(t / step), s = n % 2, f = calm ? 0 : clamp((t % step - HOLD) / MOVE), intro = calm ? 1 : glide(clamp(t / .9));
-      const yaw = -.16 + (calm ? 0 : Math.sin(t * .35) * .07), tilt = .08, cY = Math.cos(yaw), sY = Math.sin(yaw), cT = Math.cos(tilt), sT = Math.sin(tilt);
-      const bw = box.offsetWidth, bh = box.offsetHeight, S = Math.min(bw / 2.7, bh / 2.5), cx = box.offsetLeft - cv.offsetLeft + bw / 2, cy = box.offsetTop - cv.offsetTop + bh / 2, out = [];
-      for (let k = 0; k < N; k++) {
-        const a = P[s][k], b = P[1 - s][k], e = f ? glide(clamp(f * 1.18 - (a[0] + 1.2) / 2.4 * .18)) : 0;
-        const x = mix(a[0], b[0], e), y = mix(a[1], b[1], e), z = mix(a[2], b[2], e), lit = clamp(.5 + z / DEEP * .5);
-        const X = x * cY + z * sY, z0 = z * cY - x * sY, Y = y * cT - z0 * sT, Z = y * sT + z0 * cT, per = 3.6 / (3.6 - Z);
-        const px = cx + X * S * per, py = cy - Y * S * per;
-        out.push([px, py, Z, S * mix(SIZE[s], SIZE[1 - s], e) * per, k, lit]);
-      }
-      const seen = s ? 1 - f : clamp(f * 2 - 1);
-      out.sort((a, b) => a[2] - b[2]).forEach(([x, y, Z, z, k, lit]) => {
-        const near = clamp(lit * .8 + clamp((Z + .75) / 1.5) * .35 - .05), lens = k >= nR + nH ? seen : 0;
-        if (k === fact) return;
-        sq(g, x, y, z * mix(1, .62, lens), blend([44, 104, 78], [214, 244, 228], near), mix(1, .6, lens) * intro);
-      });
-      const p = out.find(o => o[4] === fact); sq(g, p[0], p[1], p[3] * (1.5 + seen * 1.6), [255, 255, 255], intro);
-      if (seen) { const r = p[3] * 3.1 + 10; g.lineWidth = 1.5; g.strokeStyle = rgba([255, 255, 255], seen); g.strokeRect(p[0] - r / 2, p[1] - r / 2, r, r); }
+    const measure = raw => { const p = raw.map(c => c.map(v => Math.round(v) + .5)); let L = 0; const at = p.map((c, i) => i ? L += Math.hypot(c[0] - p[i - 1][0], c[1] - p[i - 1][1]) : 0); return { p, at, L }; };
+    const point = (r, d) => { let i = 1; while (i < r.p.length - 1 && r.at[i] < d) i++; const f = clamp((d - r.at[i - 1]) / (r.at[i] - r.at[i - 1] || 1)); return [mix(r.p[i - 1][0], r.p[i][0], f), mix(r.p[i - 1][1], r.p[i][1], f)]; };
+    // draw a route from the card end outwards, up to a share of its length
+    const trace = (g, r, f) => { const from = r.L * (1 - f); g.beginPath(); g.moveTo(...point(r, from)); r.p.forEach((c, i) => { if (r.at[i] > from) g.lineTo(...c); }); g.stroke(); };
+    mount(hub.querySelector('canvas'), (g, W, H, now) => {
+      if (slim !== W < 700) { slim = W < 700; tiles.forEach((d, i) => { const [u, v] = (slim ? SLIM : WIDE)[i]; d.style.left = u * 100 + '%'; d.style.top = v * 100 + '%'; }); }
+      if (start === null) { if (!calm && hub.getBoundingClientRect().top > innerHeight * .6) return; start = now; }
+      if (now - last > .5 && last) start += now - last; last = now; // the clock stops while the section is off screen
+      const t = calm ? 6 : Math.max(0, now - start), GROW = 1.7, LONG = 6, u = Math.max(0, t - GROW), n = calm ? 0 : Math.floor(u / LONG) % ASK.length, c = calm ? 3 : u % LONG;
+      const R = T.map((_, i) => measure(route(i, W, H))), busy = t > GROW ? ASK[n][2] : [], glow = clamp(c * 3) * (calm ? 1 : clamp((LONG - c) * 3));
+      set(n, t > GROW && c > 1.7 && c < LONG - .25);
+      g.lineWidth = 1; g.strokeStyle = 'rgb(196,200,195)';
+      R.forEach((r, i) => { const f = ease(clamp((t - i % 5 * .09) / 1.2)); if (f) trace(g, r, f); tiles[i].classList.toggle('on', f > .9); tiles[i].classList.toggle('hot', busy.includes(i) && glow > .3); });
+      g.lineWidth = 2; g.strokeStyle = rgba(GOLD, glow); busy.forEach(i => trace(g, R[i], 1));
+      if (!calm) busy.forEach((i, m) => { for (let k = 0; k < 5; k++) { const f = (c - .4 - m * .1 - k * .09) / .95; if (f <= 0 || f >= 1) continue; const [x, y] = point(R[i], R[i].L * ease(f)); sq(g, x, y, 11 - k * 1.3, GOLD, 1); } });
     });
   })();
 })();

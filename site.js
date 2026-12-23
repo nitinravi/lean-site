@@ -44,19 +44,19 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-// Hero animation: something said is captured with its terms intact, then answers a search
+// Hero panel: something said is captured with its terms intact, then answers a search
 (function () {
   const kx = document.getElementById('heroFrame'), $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
   const said = $('kxSaid'), terms = $('kxTerms'), q = $('kxQ'), ans = $('kxA'), dot = $('kxDot'), state = $('kxState');
   $('kxBars').innerHTML = '<i></i>'.repeat(34);
   // Words in [brackets] are domain terms
   const SC = [
-    { where: 'Meeting · Dosing review', said: 'We agreed that [apixaban] stays at [5 mg] twice daily for [cohort B].', terms: ['Drug: apixaban', 'Dose: 5 mg', 'Cohort B'],
-      q: 'What dose is cohort B on?', a: 'Apixaban, 5 mg twice daily.', src: [['microsoftteams', 'Meeting · Dosing review', '“Stays at 5 mg twice daily.”'], ['googledrive', 'Google Drive · Study protocol', 'Matches the current protocol.']] },
     { where: 'Voice note · Line 4', said: 'Torque the [M8 flange bolts] to [15 newton metres], not 18. [Revision C] applies from Monday.', terms: ['Part: M8 flange bolt', 'Value: 15 N·m', 'Revision C'],
       q: 'What torque for the M8 flange bolts?', a: '15 N·m. It was 18 before Revision C.', src: [['mic', 'Voice note · Line 4', '“15 newton metres, not 18.”'], ['microsoftsharepoint', 'SharePoint · Work instruction', 'Says 18 N·m. Marked as replaced.']] },
     { where: 'Call · Lender update', said: 'The lenders agreed to reset the [leverage covenant] to [3.5 times EBITDA] through [Q2].', terms: ['Term: leverage covenant', 'Value: 3.5× EBITDA', 'Until Q2'],
-      q: 'What is our leverage covenant now?', a: '3.5× EBITDA, through Q2.', src: [['zoom', 'Call · Lender update', '“3.5 times EBITDA through Q2.”'], ['gmail', 'Gmail · Lender thread', 'Confirms the reset in writing.']] }
+      q: 'What is our leverage covenant now?', a: '3.5× EBITDA, through Q2.', src: [['zoom', 'Call · Lender update', '“3.5 times EBITDA through Q2.”'], ['gmail', 'Gmail · Lender thread', 'Confirms the reset in writing.']] },
+    { where: 'Meeting · Dosing review', said: 'We agreed that [apixaban] stays at [5 mg] twice daily for [cohort B].', terms: ['Drug: apixaban', 'Dose: 5 mg', 'Cohort B'],
+      q: 'What dose is cohort B on?', a: 'Apixaban, 5 mg twice daily.', src: [['microsoftteams', 'Meeting · Dosing review', '“Stays at 5 mg twice daily.”'], ['googledrive', 'Google Drive · Study protocol', 'Matches the current protocol.']] }
   ];
   function load(s) {
     $('kxWhere').textContent = s.where;
@@ -88,9 +88,9 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
 // One word, heard wrong and then right
 (function () {
   const D = [
-    ['Life sciences', 'a pixel ban', 'apixaban', 'apixaban dose', '5 mg, twice daily'],
-    ['Manufacturing', 'mate bolts', 'M8 bolts', 'M8 bolt torque', '15 N·m'],
     ['Finance', 'a bit da', 'EBITDA', 'EBITDA covenant', '3.5×, through Q2'],
+    ['Manufacturing', 'mate bolts', 'M8 bolts', 'M8 bolt torque', '15 N·m'],
+    ['Life sciences', 'a pixel ban', 'apixaban', 'apixaban dose', '5 mg, twice daily'],
     ['Software', 'Octa', 'Okta', 'Okta sign-on', 'Ships first']
   ];
   const $ = id => document.getElementById(id), box = $('morph'), word = $('mWord'), tabs = $('mTabs'), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -119,4 +119,24 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
   }
   tabs.addEventListener('click', e => { const i = [...tabs.children].indexOf(e.target.closest('button')); if (i >= 0) { auto = false; play(i); } });
   new IntersectionObserver(es => { const on = es[0].isIntersecting; if (on && !seen) { seen = true; if (auto) play(0); } else if (!on && seen && auto) { run++; seen = false; } }, { threshold: .4 }).observe(box);
+})();
+
+// Hero story: things are said and written, saved in one place, then found with a question
+(function () {
+  const box = document.getElementById('heroStory'), q = document.getElementById('hsQ'), ASK = 'Why did the launch move?', wait = ms => new Promise(r => setTimeout(r, ms));
+  const at = n => { box.dataset.step = n; }, src = box.querySelectorAll('.hs-src>div'), kept = box.querySelectorAll('.hs-lean em img'), dots = box.querySelectorAll('.hs-w i');
+  if (still) { q.textContent = ASK; kept.forEach(k => k.classList.add('in')); at(3); return; }
+  const drop = i => dots[i].animate([{ top: '0%', opacity: 1 }, { top: '100%', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.45,0,.25,1)' }).finished;
+  let seen = true; new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(box);
+  (async () => {
+    for (;;) {
+      at(1); await wait(1500);
+      for (let i = 0; i < 3; i++) { src[i].classList.add('go'); await drop(i); kept[i].classList.add('in'); src[i].classList.remove('go'); await wait(120); }
+      await wait(500); at(2);
+      for (const c of ASK) { q.textContent += c; await wait(38); }
+      await wait(250); await drop(3); at(3); await wait(7500);
+      while (!seen) await wait(400);
+      at(0); await wait(450); q.textContent = ''; kept.forEach(k => k.classList.remove('in'));
+    }
+  })();
 })();
